@@ -11,36 +11,52 @@
 <script defer src="src/ui.js"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#main"><span class="logo" aria-hidden="true">RB</span><span>Redact<span class="accent">Bridge</span></span></a><span class="pill">Local processing · No telemetry</span></header>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#main"><span class="logo" aria-hidden="true">R<span>B</span></span><span>RedactBridge<span class="brand-subtitle">Privacy workbench</span></span></a>
+    <div class="topbar-meta"><span class="pill"><span aria-hidden="true" class="local-dot"></span> Local processing</span><span class="version">Open source · v1.0</span></div>
+  </div>
+</header>
 <main id="main">
-<section class="intro">
-<p class="eyebrow">Privacy preflight / v1.0</p>
-<h1>Review before you share.</h1>
-<p class="lede">Find common accidental secrets in support tickets, logs and AI prompts before copying the text elsewhere.</p>
-<p class="notice"><strong>Advisory only:</strong> This is pattern-based detection, not comprehensive anonymization. Always review the result yourself.</p>
-</section>
-<section class="workspace" aria-label="Redaction workspace">
-<div class="panel">
-<div class="panel-head"><div><p class="eyebrow">01 / SOURCE</p><h2>Original text</h2></div><button id="example" type="button" class="secondary">Load example</button></div>
-<label class="sr-only" for="source">Original text</label>
-<textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste text here. Nothing is sent to a server."></textarea>
-<div class="options"><label class="file-button">Open local file <input id="file" type="file" accept=".txt,.log,.csv,.json,.md,text/*" /></label><label class="check"><input id="phones" type="checkbox"> Include international phone-like numbers</label></div>
-<div class="source-footer"><span id="size" class="muted">0 bytes / 2 MiB</span><button id="clear" type="button" class="secondary">Clear</button><button id="redact" class="primary" type="button">Run preflight</button></div>
-</div>
-<div class="panel">
-<div class="panel-head"><div><p class="eyebrow">02 / RESULT</p><h2>Redacted text</h2></div><button type="button" id="copy" class="secondary" disabled>Copy</button></div>
-<label class="sr-only" for="result">Redacted text</label>
-<textarea id="result" readonly spellcheck="false" placeholder="Results appear here after preflight."></textarea>
-<p id="status" role="status" aria-live="polite" class="notice result-status">Waiting for input.</p>
-<div class="source-footer"><button id="download" type="button" class="secondary" disabled>Download text</button><button id="report" type="button" class="secondary" disabled>Download JSON counts</button></div>
-</div>
-</section>
-<section class="panel summary" aria-label="Redaction findings">
-<div class="panel-head"><div><p class="eyebrow">03 / REVIEW</p><h2>Findings by category</h2></div><strong id="total" class="metric" aria-live="polite">—</strong></div>
-<p class="muted">Counts only; no matched values or positions are included in the report. Overlapping detections count as one replacement.</p>
-<div id="categories" class="categories"></div>
-</section>
-<footer>MIT-licensed open-source tool · No third-party scripts, remote fonts, analytics, or network requests. Your browser and operating system may retain clipboard or downloaded data.</footer>
+  <section class="intro" aria-labelledby="hero-title">
+    <div class="intro-copy">
+      <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> Offline redaction preflight</p>
+      <h1 id="hero-title">Share smarter.<br><span>Redact first.</span></h1>
+      <p class="lede">Find common accidental secrets in support tickets, logs and AI prompts before sharing the text.</p>
+    </div>
+    <div class="advisory">
+      <p class="eyebrow">Before you share</p>
+      <h2>Stay in control.</h2>
+      <p>Pattern-based detection is advisory, not comprehensive anonymization. Always review the result yourself.</p>
+      <p class="advisory-foot">No upload endpoint. No telemetry.</p>
+    </div>
+  </section>
+  <div class="workflow-caption"><div><p class="eyebrow">Privacy workspace</p><h2>Source → redacted → review</h2></div><span class="muted">Maximum input: 2 MiB · UTF-8 text</span></div>
+  <div class="workbench">
+    <section class="workspace" aria-label="Redaction workspace">
+      <div class="panel editor-panel">
+        <div class="panel-head"><div class="step-heading"><span class="step-number" aria-hidden="true">01</span><div><p class="eyebrow">SOURCE</p><h2>Original text</h2></div></div><button id="example" type="button" class="secondary">Load example</button></div>
+        <label class="sr-only" for="source">Original text</label>
+        <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste text here. Nothing is sent to a server."></textarea>
+        <div class="options"><label class="file-button">Open local file <input id="file" type="file" accept=".txt,.log,.csv,.json,.md,text/*" /></label><label class="check"><input id="phones" type="checkbox"> Include international phone-like numbers</label></div>
+        <div class="source-footer"><span id="size" class="muted">0 bytes / 2 MiB</span><button id="clear" type="button" class="secondary">Clear</button><button id="redact" class="primary" type="button">Run preflight</button></div>
+      </div>
+      <div class="panel editor-panel result-panel">
+        <div class="panel-head"><div class="step-heading"><span class="step-number" aria-hidden="true">02</span><div><p class="eyebrow">RESULT</p><h2>Redacted text</h2></div></div><button type="button" id="copy" class="secondary" disabled>Copy</button></div>
+        <label class="sr-only" for="result">Redacted text</label>
+        <textarea id="result" readonly spellcheck="false" placeholder="Results appear here after preflight."></textarea>
+        <p id="status" role="status" aria-live="polite" class="notice result-status">Waiting for input.</p>
+        <div class="source-footer"><button id="download" type="button" class="secondary" disabled>Download text</button><button id="report" type="button" class="secondary" disabled>Download JSON counts</button></div>
+      </div>
+    </section>
+    <section class="panel summary" aria-label="Redaction findings">
+      <div class="panel-head"><div class="step-heading"><span class="step-number" aria-hidden="true">03</span><div><p class="eyebrow">REVIEW</p><h2>Findings</h2></div></div></div>
+      <div class="summary-metric"><span class="metric-label">Total findings</span><strong id="total" class="metric" aria-live="polite">—</strong></div>
+      <p class="muted">Counts only. No matched values or positions in the report. Overlaps count as one.</p>
+      <div id="categories" class="categories"></div>
+    </section>
+  </div>
+  <footer><span>MIT-licensed open-source tool</span><span>Local processing; clipboard and downloaded data may be retained by your system.</span></footer>
 </main>
 </body>
 </html>
