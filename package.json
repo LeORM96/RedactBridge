@@ -1,0 +1,10 @@
+{
+  "name": "redactbridge-local",
+  "version": "1.0.0",
+  "description": "Offline advisory redaction preflight for prompts, tickets and logs",
+  "private": true,
+  "license": "MIT",
+  "engines": {"node": ">=20"},
+  "scripts": {"test":"node --test test/*.test.js", "scan":"node cli.js scan", "redact":"node cli.js redact"},
+  "main": "src/core.js"
+}

@@ -1,0 +1,7 @@
+Fictional support ticket #42
+owner=case-worker@example.test
+password="NOT-A-REAL-PASSWORD-123"
+Authorization: Bearer demo-only-bearer-token
+source_ip=192.0.2.12
+card-like test value: 4111 1111 1111 1111
+Service returned HTTP 503. Queue length: 19.

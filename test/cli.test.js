@@ -1,0 +1,16 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const {spawnSync}=require("node:child_process");
+const path=require("node:path");
+const cli=path.join(__dirname,"..","cli.js");
+const run=(args,input)=>spawnSync(process.execPath,[cli,...args],{input,encoding:"utf8"});
+test("scan exits 3 for findings, returns counts only",()=>{const r=run(["scan"],"token=fictitious-secret");assert.equal(r.status,3);assert.equal(JSON.parse(r.stdout).findings,1);assert.ok(!r.stdout.includes("fictitious"));assert.equal(r.stderr,"");});
+test("clean scan exits 0",()=>{const r=run(["scan"],"hello world");assert.equal(r.status,0);assert.equal(JSON.parse(r.stdout).findings,0);});
+test("redact separates stdout text and stderr report",()=>{const r=run(["redact","--report"],"foo@example.test");assert.equal(r.status,0);assert.equal(r.stdout,"[REDACTED:email]");assert.equal(JSON.parse(r.stderr).findings,1);});
+test("read regular file example",()=>{const r=run(["scan",path.join(__dirname,"..","examples","support-ticket.txt")]);assert.equal(r.status,3);assert.equal(JSON.parse(r.stdout).findings,5);});
+test("invalid args don't echo supplied values",()=>{const r=run(["scan","--fake=not-to-leak"],"");assert.equal(r.status,2);assert.ok(!r.stderr.includes("not-to-leak"));});
+test("bad UTF-8 and NUL fail without raw input",()=>{for(const bytes of [Buffer.from([0xff,0x00]),Buffer.from("secret\0data")]) {const r=run(["redact"],bytes);assert.equal(r.status,2);assert.equal(r.stdout,"");assert.ok(!r.stderr.includes("secret"));}});
+test("missing file error doesn't echo file path",()=>{const r=run(["scan","/definitely-missing-private-filename"]);assert.equal(r.status,2);assert.ok(!r.stderr.includes("private-filename"));});
+test("phone option propagates",()=>{const r=run(["redact","--phones"],"+44 7700 900123");assert.equal(r.stdout,"[REDACTED:phone]");});
+test("oversize input fails safely",()=>{const r=run(["redact"],Buffer.alloc(2*1024*1024+1,65));assert.equal(r.status,2);assert.equal(r.stdout,"");});
