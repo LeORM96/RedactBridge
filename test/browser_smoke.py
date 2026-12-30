@@ -2,7 +2,46 @@
 import os
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
+
+
+def check_keyboard(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    source = page.get_by_role("textbox", name="Original text")
+    result = page.get_by_role("textbox", name="Redacted text")
+    status = page.get_by_role("status")
+    actions = [button("Copy"), button("Download text"), button("Download JSON counts")]
+
+    page.keyboard.press("Tab")  # Home link
+    page.keyboard.press("Tab")
+    expect(button("Load example")).to_be_focused()
+    page.keyboard.press("Enter")
+    controls = [
+        source,
+        page.get_by_label("Open local file"),
+        page.get_by_role("checkbox", name="Include international phone-like numbers"),
+        button("Clear"),
+        button("Run preflight"),
+    ]
+    for control in controls:
+        page.keyboard.press("Tab")
+        expect(control).to_be_focused()
+    page.keyboard.press("Space")
+    expect(status).to_contain_text("5 replacement(s)")
+    expect(result).not_to_have_value("")
+    for action in actions:
+        expect(action).to_be_enabled()
+
+    for control in reversed(controls[:-1]):
+        page.keyboard.press("Shift+Tab")
+        expect(control).to_be_focused()
+    page.keyboard.type("x")
+    expect(status).to_contain_text("Input changed")
+    expect(result).to_have_value("")
+    for action in actions:
+        expect(action).to_be_disabled()
 
 
 def main():
@@ -27,6 +66,7 @@ def main():
                     page.on("request", lambda req: seen.append(req.url))
                     page.on("pageerror", lambda err: errors.append(str(err)))
                     page.goto(source)
+                    check_keyboard(page)
                     page.locator("#example").click()
                     page.locator("#redact").click()
                     assert "[REDACTED:email]" in page.locator("#result").input_value()
